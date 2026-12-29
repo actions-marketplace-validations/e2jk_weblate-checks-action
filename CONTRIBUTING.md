@@ -47,14 +47,14 @@ actually exercise the new/changed behavior, not just execute the lines.
 ### Fuzzing
 
 `fuzz/` has [Atheris](https://github.com/google/atheris) harnesses for the
-functions that handle data from an external/untrusted source (HTML scraped
-from Weblate, the `location` field from its API, a `--weblate-url`/`web_url`
-that could point anywhere, the JSON body of API responses): `scrape_checks`'s
-HTML parsing, `_parse_locations`, `_slugify`, `_fetch`'s URL-scheme
-validation, and `fetch_component_languages`'s/`fetch_flagged_units`'s
-handling of the Weblate API's JSON response (network calls are stubbed out
-in the last three harnesses — they only exercise the scheme guard / the
-response-parsing path, never make a real request). Same technique as
+functions that handle data from an external/untrusted source (the
+`location` field from Weblate's API, a `--weblate-url` that could point
+anywhere, the JSON body of API responses): `_parse_locations`, `_slugify`,
+`_fetch`'s URL-scheme validation, and `fetch_component_languages`'s/
+`fetch_flagged_units`'s/`fetch_unit_checks`'s handling of the Weblate API's
+JSON response (network calls are stubbed out in the last four harnesses —
+they only exercise the scheme guard / the response-parsing path, never make a
+real request). Same technique as
 OpenHangar's `fuzz/`, adapted to this repo's single-module layout.
 
 Atheris is Linux-only (no macOS/Windows wheels), so it's kept out of
@@ -122,6 +122,15 @@ reaches `main`, and they're deliberately asymmetric:
   `pull_request:` trigger already covers it. These get an actual human
   review; merge with "Rebase and merge" once satisfied, rather than turning
   on auto-merge.
+- **Dependabot PRs**: `.github/workflows/dependabot-automerge.yml` enables
+  auto-merge on them, and they land once CI passes. Because `main` requires
+  branches to be up to date, a Dependabot PR that falls behind after another
+  merge can't land until it's rebased, and Dependabot only rebases on its own
+  for conflicts. `.github/workflows/auto-rebase-stale-bot-prs.yml` handles
+  that: on every push to `main` and hourly, it posts `@dependabot rebase` on
+  one stale Dependabot PR, at most 3 times per PR. The comment goes out under
+  `PAT_AUTO_PR_MERGE` because Dependabot ignores commands from
+  `github-actions[bot]`. Label a PR `no-auto-rebase` to exclude it.
 
 This asymmetry is intentional and known to keep Scorecard's `Code-Review`
 check at 0 for solo commits (same as OpenHangar) — full auto-merge on your
